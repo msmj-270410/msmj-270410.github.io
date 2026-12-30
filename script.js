@@ -27,12 +27,6 @@ const IntroModule = {
             if (event.key === 'Escape') this.enter();
         });
 
-        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        if (reduceMotion) {
-            this.enter();
-            return;
-        }
-
         this.timer = setTimeout(() => this.expand(), 2950);
     },
 
@@ -360,8 +354,7 @@ const CountdownModule = {
 const ParticleModule = {
     init() {
         this.container = $('#petals');
-        if (!this.container || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-
+        if (!this.container) return;
         this.timer = setInterval(() => this.create(), 1200);
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) this.container.replaceChildren();
