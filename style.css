@@ -50,7 +50,8 @@ button,a { font:inherit; color:inherit; background:none; border:0; cursor:pointe
 .hint { margin:-24px 0 20px; font-size:12px; color:var(--muted); } 
 .gallery { display:grid; grid-template-columns:1fr 1fr; gap:10px; } 
 .gallery button { position:relative; overflow:hidden; padding:0; aspect-ratio:3/4; } 
-.gallery button:first-child,.gallery button:last-child { grid-column:1/-1; aspect-ratio:4/5; } 
+.gallery button:first-child { grid-column:1/-1; aspect-ratio:2/3; } 
+.gallery button:last-child { grid-column:1/-1; aspect-ratio:2/1; } 
 .gallery img { width:100%; height:100%; object-fit:cover; transition:transform 1.2s var(--ease); } 
 .gallery button:hover img { transform:scale(1.06); } 
 .gallery span { position:absolute; inset:auto 0 0; padding:30px 10px 10px; background:linear-gradient(transparent,#343f2ed9); color:var(--paper); font-size:11px; } 
@@ -98,8 +99,7 @@ dl { margin-top:36px; text-align:left; }
 dl div { display:grid; grid-template-columns:64px 1fr; padding:20px 0; border-top:1px solid var(--line); } 
 dt { color:var(--brass); } 
 strong { font-weight:500; } 
-
-.snap { padding:120px 32px; color:var(--paper); background:linear-gradient(#343f2eb3,#343f2eb3),var(--bg) center/cover; } 
+.snap { padding:60px 32px; color:var(--paper); background:linear-gradient(#343f2eb3,#343f2eb3),url("./images/bnr_flower.jpeg") center/cover; } 
 .snap h2 { font-size:23px; margin:8px 0 18px; } 
 .snap .caps { margin:0; color:var(--gold); } 
 .note { margin:-20px 0 28px; } 
@@ -255,35 +255,35 @@ summary::after { content:'+'; color:var(--brass); transition:transform .4s var(-
 [data-fx="photo"].fx-in img { animation:fx-zoom 3s var(--ease) var(--delay,0s) backwards; } 
 @keyframes fx-rise { 
  from { opacity:0; translate:0 22px; } 
- } 
+ }
 @keyframes fx-soft { 
  from { opacity:0; scale:.96; } 
- } 
+ }
 @keyframes fx-focus { 
  from { opacity:0; filter:blur(7px); translate:0 10px; } 
- } 
+ }
 @keyframes fx-write { 
  from { clip-path:inset(-30% 100% -30% -10%); } 
  to { clip-path:inset(-30% -10% -30% -10%); } 
- } 
+ }
 @keyframes fx-draw { 
  from { opacity:0; clip-path:inset(0 50%); } 
  to { clip-path:inset(0); } 
- } 
+ }
 @keyframes fx-arch { 
  from { opacity:0; clip-path:inset(100% -14px -14px -14px); } 
  to { clip-path:inset(-14px); } 
- } 
+ }
 @keyframes fx-photo { 
  from { clip-path:inset(100% 0 0 0); } 
  to { clip-path:inset(0); } 
- } 
+ }
 @keyframes fx-zoom { 
  from { scale:1.2; } 
- } 
+ }
 @keyframes fx-deco { 
  from { opacity:0; translate:0 18px; rotate:calc(var(--r,0deg) - 14deg); } 
- } 
+ }
 
 @keyframes rise { 
  from { opacity:0; translate:0 10px; } 
