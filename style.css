@@ -104,13 +104,14 @@ strong { font-weight:500; }
 .snap h2 { font-size:23px; margin:8px 0 18px; } 
 .snap .caps { margin:0; color:var(--gold); } 
 .note { margin:-20px 0 28px; } 
-footer { padding:80px 32px calc(56px + env(safe-area-inset-bottom)); } 
+footer { padding:72px 32px calc(56px + env(safe-area-inset-bottom)); } 
 footer h2 { margin:20px 0 40px; font-size:25px; color:var(--gold); } 
 
 nav { position:fixed; z-index:20; top:0; left:50%; width:100%; max-width:480px; transform:translateX(-50%); padding:calc(12px + env(safe-area-inset-top)) 28px 0; pointer-events:none; } 
-.bar { display:flex; justify-content:flex-end; gap:8px; } 
-.bar button,.panel { pointer-events:auto; background:#fcfaf6e8; border:1px solid var(--line); backdrop-filter:blur(12px); } 
-.bar button { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; } 
+.bar { display:flex; justify-content:flex-end; gap:4px; } 
+.panel { pointer-events:auto; background:#fcfaf6e8; border:1px solid var(--line); backdrop-filter:blur(12px); }
+.bar button { display:grid; place-items:center; width:44px; height:44px; pointer-events:auto; color:var(--forest); transition:color .3s; }
+nav.on-dark .bar button { color:var(--paper); }
 .panel { display:none; width:210px; max-height:75svh; overflow:auto; margin:10px 0 0 auto; padding:8px 0; } 
 .panel.open { display:block; animation:rise .35s var(--ease); } 
 .panel button { display:block; width:100%; min-height:42px; padding:0 22px; text-align:left; font-size:13px; transition:padding .3s; } 
@@ -184,7 +185,6 @@ html:not(.js) #intro { display:none; }
 .d-contacts { right:-20px; top:2px; --w:80px; --h:128px; --r:30deg; }
 .d-nearby { left:-28px; bottom:-26px; --w:80px; --h:128px; --r:40deg; }
 .person { position:relative; }
-.foot-wax { background:var(--img) center/contain no-repeat; position:static; width:92px; height:92px; margin:0 auto 24px; }
 @media (max-width:380px) {
     .wax { width:116px; height:116px; }
     .d-groom,.d-bride { --w:62px; }
@@ -204,8 +204,6 @@ html:not(.js) #intro { display:none; }
 .card-flower { left:30%; --w:40%; --ratio:1; margin-top:12px; }
 
 /* 갤러리 드래그 */
-#box>img { flex:1; min-height:0; width:100%; object-fit:contain; cursor:grab; touch-action:none; user-select:none; transition:transform .45s var(--ease); }
-#box>img.dragging { cursor:grabbing; transition:none; }
 
 /* 정보 섹션: 선과 여백 중심 */
 .card { margin-bottom:40px; text-align:left; border-top:1px solid var(--brass); }
@@ -223,11 +221,30 @@ summary::after { content:'+'; color:var(--brass); transition:transform .4s var(-
 .row span b { display:block; font-size:14px; }
 .chip { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 2px; font-size:12px; color:var(--forest); border-bottom:1px solid var(--brass); transition:color .3s,border-color .3s; }
 .snap .chip { margin-top:28px; color:var(--paper); }
-.icon { display:grid; place-items:center; width:40px; height:44px; color:var(--forest); border-bottom:1px solid var(--line); transition:border-color .3s; }
-.chip:hover,.icon:hover { border-color:var(--forest); }
+.icon { display:grid; place-items:center; width:40px; height:44px; color:var(--forest); transition:opacity .3s; }
+.chip:hover { border-color:var(--forest); }
+.row .chip { justify-content:center; width:40px; border:0; font-size:0; }
+.row .chip:hover,.icon:hover { opacity:.6; }
 
 /* 파티클 */
 .particle { position:absolute; }
+/* PC 전용: 3D 덮개와 겹치면 clip-path가 무시되어 봉투의 V자 홈이 메워지므로, 같은 모양을 SVG 도형으로 그림 */
+@media (hover:hover) and (pointer:fine) {
+    .env-front { clip-path:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='1' y2='.25'%3E%3Cstop stop-color='%23f4ead6'/%3E%3Cstop offset='1' stop-color='%23e8dabd'/%3E%3C/linearGradient%3E%3Cpolygon points='0,12 50,56 100,12 100,100 0,100' fill='url(%23g)'/%3E%3Cpolygon points='0,100 47.8,54.1 50,56 52.2,54.1 100,100' fill='%23f3e8d0'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat; }
+    .env-front::before { content:none; }
+    .env-flap { clip-path:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='1' y2='.25'%3E%3Cstop stop-color='%23eadcbf'/%3E%3Cstop offset='1' stop-color='%23f7eedb'/%3E%3C/linearGradient%3E%3Cpolygon points='0,0 100,0 100,19 50,100 0,19' fill='url(%23g)'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat; }
+}
+/* 라이트박스 슬라이더 */
+.stage { flex:1; min-height:0; width:100%; overflow:hidden; cursor:grab; touch-action:none; user-select:none; }
+.stage.dragging { cursor:grabbing; }
+.track { display:flex; height:100%; transition:transform .5s cubic-bezier(.22,.8,.24,1); }
+.track img { flex:0 0 100%; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+
+/* 장식은 콘텐츠보다 작고 옅게 */
+.deco { opacity:calc(var(--o,1) * .55); transform:scale(.82); }
+.deco svg * { vector-effect:non-scaling-stroke; }
+#petals { max-width:480px; margin:auto; }
+
 @keyframes rise { 
  from { opacity:0; translate:0 10px; } 
  }

@@ -51,41 +51,28 @@ const BotanicalArt = {
         return body;
     },
 
+    /* 장식 공통: 가는 선과 옅은 채움 */
+    stroke(d, color = "sage-deep") {
+        return this.path(d, "none", `style="stroke:${this.c(color)}" stroke-width="1" stroke-linecap="round"`);
+    },
+    shape(d, color, opacity = 0.28, outline = "sage-deep") {
+        return this.path(d, this.c(color), `fill-opacity="${opacity}"`) + this.stroke(d, outline);
+    },
+    sprig(stem, leaves, d, color) {
+        return this.wrap("0 0 200 300", () => this.stroke(stem) + leaves.map(([x, y, a, s]) => this.group(x, y, a, this.shape(d, color) + this.stroke("M0 -3V-34"), s)).join(""));
+    },
     sage() {
-        return this.wrap("0 0 200 300", (paint) => {
-        const fill = paint("sage-light", "sage");
-        let body = this.line("M92 296C102 235 112 190 104 130S98 70 106 40", "stem", 2.4);
-        [[106, 44, 4, 52, 11], [104, 72, 38, 48, 12], [103, 90, -34, 66, 14], [105, 128, 58, 82, 17], [107, 152, -62, 80, 16], [110, 190, 40, 46, 11], [107, 215, -42, 38, 9]].forEach(([x, y, a, L, W]) => {
-            body += this.line(`M${x} ${y + 12}l${a > 0 ? 7 : -7} -10`, "stem", 1.2) + this.group(x + (a > 0 ? 7 : -7), y + 2, a, this.leaf(fill, L, W, 7));
-        });
-        return body;
-    });
+        const leaf = "M0 0C16 -14 14 -42 0 -62C-14 -42 -16 -14 0 0Z";
+        return this.sprig("M96 292C110 220 92 150 104 66", [[104, 68, 4, 1], [101, 104, 44, 0.9], [99, 138, -42, 1], [101, 176, 48, 0.85], [102, 212, -46, 0.75]], leaf, "sage");
     },
-
     euca() {
-        return this.wrap("0 0 200 300", (paint) => {
-        const fill = paint("silver-light", "silver");
-        let body = this.line("M128 298C112 240 82 200 92 145S122 70 128 24", "stem", 1.8);
-        [[128, 30, 8, 17], [118, 54, -58, 23], [112, 82, 62, 27], [100, 112, -72, 30], [92, 150, 68, 32], [88, 184, -66, 30], [98, 224, 56, 27]].forEach(([x, y, a, r]) => {
-            const round = this.path(`M0 -6C${r * 1.1} ${-r * 0.3} ${r} ${-r * 1.9} 0 ${-r * 1.9}S${-r * 1.15} ${-r * 0.4} 0 -6Z`, fill, 'opacity=".92"');
-            const veins = this.line(`M0 0Q2 ${-r} 0 ${-r * 1.65}M1 ${-r * 0.8}l${r * 0.5} ${-r * 0.3}M1 ${-r * 1.1}l${-r * 0.5} ${-r * 0.3}`, "ivory", 0.6, 0.7);
-            body += this.group(x, y, a, this.line("M0 0V-8", "stem", 1) + round + veins);
-        });
-        return body;
-    });
+        const leaf = "M0 -5C24 -10 24 -46 0 -46S-24 -10 0 -5Z";
+        return this.sprig("M120 294C96 230 80 170 96 118S122 60 122 40", [[122, 42, 8, 0.6], [112, 78, -62, 0.75], [113, 80, 64, 0.8], [92, 134, -70, 0.9], [89, 168, 66, 0.95], [90, 214, -60, 0.85]], leaf, "silver");
     },
-
     branch() {
-        return this.wrap("0 0 200 300", (paint) => {
-        const fill = paint("sage", "sage-deep");
-        let body = this.line("M80 296C105 255 88 220 105 180S150 120 146 30M100 192C70 165 52 140 50 92M128 140C150 130 165 112 178 88", "stem", 1.5);
-        [[146, 32], [147, 62], [142, 94], [130, 134], [110, 170], [50, 94], [56, 124], [75, 164], [177, 90], [157, 122], [97, 226]].forEach(([x, y], i) => {
-            body += this.group(x, y, -40 + (i % 3) * 8, this.leaf(fill, 27, 6, 2)) + this.group(x, y + 6, 46 - (i % 2) * 14, this.leaf(fill, 23, 5, 2));
-        });
-        return body;
-    });
+        const leaf = "M0 0C9 -10 8 -28 0 -40C-8 -28 -9 -10 0 0Z";
+        return this.sprig("M90 294C104 220 86 150 118 46M98 180Q68 150 62 104", [[118, 48, 14, 1], [108, 80, -40, 1], [106, 96, 46, 1], [97, 132, -44, 0.9], [96, 158, 48, 0.9], [62, 106, -8, 0.9], [72, 140, -52, 0.8]], leaf, "sage");
     },
-
     blossom(x, y, r, petals, fill, turn = 0) {
         let body = "";
         for (let i = 0; i < petals; i++) {
@@ -97,45 +84,21 @@ const BotanicalArt = {
     },
 
     /* 안개꽃: 가지 끝마다 작은 꽃송이 */
+    flower(x, y, r) {
+        const petal = `M0 0C${-r * 0.7} ${-r * 0.35} ${-r * 0.55} ${-r} 0 ${-r * 0.9}C${r * 0.55} ${-r} ${r * 0.7} ${-r * 0.35} 0 0Z`;
+        return [0, 72, 144, 216, 288].map((a) => this.group(x, y, a, this.shape(petal, "champagne", 0.4, "beige"))).join("") + `<circle cx="${x}" cy="${y}" r="${r * 0.14}" style="fill:${this.c("gold")}"/>`;
+    },
     gypsophila() {
-        return this.wrap("0 0 200 300", () => {
-        let body = this.line("M100 298Q96 220 102 170", "stem", 1.6);
-        [[30, 90], [52, 48], [78, 100], [96, 22], [118, 72], [142, 34], [156, 100], [172, 66], [60, 140], [140, 145]].forEach(([x, y], i) => {
-            body += this.line(`M102 ${170 + (i % 3) * 14}Q${(x + 102) / 2} ${y + 62} ${x} ${y}`, "stem", 0.8);
-            [[0, 0], [-13, 14], [12, 11]].forEach(([dx, dy], k) => {
-                if (k) body += this.line(`M${x} ${y + 24}Q${x + dx} ${y + dy + 10} ${x + dx} ${y + dy}`, "stem", 0.5);
-                body += this.blossom(x + dx, y + dy, 7 - k, 5, this.c(k === 2 ? "cream" : "ivory"), i * 17);
-            });
-        });
-        return body;
-    });
+        const tips = [[46, 92], [70, 46], [104, 24], [138, 58], [162, 102], [84, 110], [126, 118]];
+        return this.wrap("0 0 200 300", () => this.stroke("M100 294Q96 220 102 170") + tips.map(([x, y]) => this.stroke(`M102 172Q${(x + 102) / 2} ${y + 50} ${x} ${y}`) + this.flower(x, y, 9)).join(""));
     },
-
     pressed() {
-        return this.wrap("0 0 200 200", (paint) => {
-        const cream = paint("ivory", "cream");
-        const green = paint("sage-light", "sage-deep");
-        let body = this.line("M104 196Q96 130 62 66M98 196Q106 120 138 52M101 196Q92 140 122 112M97 190Q80 140 40 122", "stem", 1);
-        body += this.group(100, 166, -52, this.leaf(green, 38, 9, 3)) + this.group(100, 150, 48, this.leaf(green, 34, 8, 3)) + this.group(88, 128, -26, this.leaf(green, 24, 5, 2));
-        return body + this.blossom(62, 64, 34, 5, cream, 12) + this.blossom(138, 52, 30, 14, this.c("ivory")) + this.blossom(123, 112, 25, 5, cream, 40) + this.blossom(41, 121, 17, 11, this.c("cream")) + this.blossom(99, 38, 11, 5, cream);
-    });
-    },
-
-    /* 꽃잎 한 장 (파티클에도 사용) */
-    petalShape(paint) {
-        const fill = paint("rose", "ivory");
-        return this.path("M4 46C-30 24-42-22-18-42Q-6-50 2-40Q16-52 30-34C42-10 28 26 4 46Z", fill) +
-            this.path("M4 46C28 26 42-10 30-34C22-8 20 18 4 46Z", this.c("cream"), 'opacity=".7"') +
-            this.line("M4 44Q-14 8-12-30M4 44Q4 4 2-30M4 44Q20 14 20-22", "beige", 0.6, 0.6);
-    },
-    petal() {
-        return this.wrap("-42 -52 84 100", (paint) => this.petalShape(paint));
+        return this.wrap("0 0 200 200", () => this.stroke("M100 194Q96 130 66 72M100 194Q108 120 140 58M100 194Q108 152 122 126M100 164Q76 158 66 136Q90 138 100 164") + this.flower(66, 70, 28) + this.flower(141, 56, 21) + this.flower(123, 122, 15));
     },
     petals() {
-        return this.wrap("0 0 200 200", (paint) =>
-        [[52, 50, -35, 0.8], [128, 38, 62, 0.55], [150, 118, -100, 0.7], [62, 138, 130, 0.62], [112, 170, 20, 0.4]].map(([x, y, a, s]) => this.group(x, y, a, this.petalShape(paint), s)).join(""));
+        const petal = "M0 24C-24 8 -22 -22 0 -18C22 -22 24 8 0 24Z";
+        return this.wrap("0 0 200 200", () => [[52, 50, -35, 1], [138, 46, 62, 0.7], [146, 130, -100, 0.85], [62, 140, 130, 0.6]].map(([x, y, a, s]) => this.group(x, y, a, this.shape(petal, "champagne", 0.4, "beige"), s)).join(""));
     },
-
     sageLeaf() {
         return this.wrap("-18 -72 36 76", (paint) => this.leaf(paint("sage-light", "sage"), 68, 13, 6));
     },
@@ -152,16 +115,7 @@ const BotanicalArt = {
         return this.wrap("-10 -10 20 20", () => this.path("M0 -10Q1 -1 10 0Q1 1 0 10Q-1 1 -10 0Q-1 -1 0 -10Z", this.c("gold")));
     },
     ribbon() {
-        return this.wrap("0 0 200 200", (paint) => {
-        const light = paint("ivory", "champagne");
-        const deep = paint("champagne", "beige");
-        let body = this.path("M92 70C80 110 46 128 52 186L68 172L82 190C74 138 108 118 106 76Z", deep);
-        body += this.path("M108 70C116 116 160 126 150 188L136 172L120 184C132 140 94 120 96 76Z", light);
-        body += this.path("M96 66C68 26 20 24 18 58S60 98 96 76Z", light) + this.path("M104 66C132 26 180 24 182 58S140 98 104 76Z", deep);
-        body += this.path("M90 68C70 50 40 44 38 60S66 78 90 74Z", this.c("beige"), 'opacity=".55"') + this.path("M110 68C130 50 160 44 162 60S134 78 110 74Z", this.c("beige"), 'opacity=".55"');
-        body += this.line("M90 62C68 36 36 30 26 50M110 62C132 36 164 30 174 50M94 86C88 116 62 132 62 170M106 86C112 118 148 130 142 170", "ivory", 2.4, 0.75);
-        return body + this.path("M89 60Q100 54 111 60Q115 72 110 82Q100 87 90 82Q85 70 89 60Z", light, `style="stroke:${this.c("beige")}"`);
-    });
+        return this.wrap("0 0 200 200", () => this.stroke("M100 82C68 44 26 52 34 80S80 96 100 82C132 44 174 52 166 80S120 96 100 82M100 82C90 116 68 124 62 164M100 82C110 116 132 124 138 164", "beige"));
     },
 };
 
@@ -273,6 +227,16 @@ const MenuModule = {
         document.addEventListener("keydown", (event) => {
             if (event.key === "Escape") this.setMenu(false);
         });
+        // 헤더 아래가 어두운 영역이면 아이콘을 밝은색으로
+        const tone = () => {
+            const dark = $$(".cover, .dark, .snap, footer").some((area) => {
+                const { top, bottom } = area.getBoundingClientRect();
+                return top <= 34 && bottom >= 34;
+            });
+            $("nav").classList.toggle("on-dark", dark);
+        };
+        addEventListener("scroll", tone, { passive: true });
+        tone();
         $("#toggle").onclick = () => this.setMenu(!$(".panel").classList.contains("open"));
         $$("[data-go]").forEach((button) => {
             button.onclick = () => {
@@ -354,11 +318,12 @@ const GalleryModule = {
     init() {
         this.photos = $$(".gallery img");
         this.box = $("#box");
+        this.build();
         $("#thumbs").innerHTML = this.photos.map((photo, index) => `<button data-thumb="${index}" aria-label="사진 ${index + 1}"><img src="${photo.src}" alt=""></button>`).join("");
         $$("[data-thumb]").forEach((button) => (button.onclick = () => this.show(+button.dataset.thumb)));
         $$("[data-photo]").forEach((button) => {
             button.onclick = () => {
-                this.show(+button.dataset.photo);
+                this.show(+button.dataset.photo, false);
                 this.box.showModal();
                 document.body.classList.add("lock");
             };
@@ -371,41 +336,73 @@ const GalleryModule = {
             if (event.key === "ArrowLeft") this.show(this.current - 1);
             if (event.key === "ArrowRight") this.show(this.current + 1);
         };
-        this.drag(this.box.querySelector("img"));
+        this.drag(this.stage);
     },
-    drag(image) {
-        // 포인터 이벤트 하나로 터치 스와이프와 마우스 드래그를 처리
+    build() {
+        // 앞뒤에 복제 사진을 두어 처음↔끝도 한 칸만 이동
+        this.stage = document.createElement("div");
+        this.track = document.createElement("div");
+        this.stage.className = "stage";
+        this.track.className = "track";
+        const last = this.photos.length - 1;
+        [this.photos[last], ...this.photos, this.photos[0]].forEach((photo) => {
+            const image = document.createElement("img");
+            image.src = photo.src;
+            image.alt = photo.alt;
+            image.draggable = false;
+            this.track.append(image);
+        });
+        this.stage.append(this.track);
+        this.box.querySelector("img").replaceWith(this.stage);
+    },
+    move(offset = 0, animate = true) {
+        this.track.style.transition = animate ? "" : "none";
+        this.track.style.transform = `translate3d(calc(${-this.position * 100}% + ${offset}px),0,0)`;
+    },
+    normalize() {
+        // 복제 사진에 있으면 같은 실제 사진 위치로 즉시 이동
+        const count = this.photos.length;
+        if (this.position !== 0 && this.position !== count + 1) return;
+        this.position = this.position === 0 ? count : 1;
+        this.move(0, false);
+        void this.track.offsetWidth;
+    },
+    drag(stage) {
+        let start = 0;
         let distance = 0;
+        let time = 0;
         let active = false;
-        const end = (move) => {
+        const end = (cancelled) => {
             if (!active) return;
             active = false;
-            image.classList.remove("dragging");
-            image.style.transform = "";
-            if (move && Math.abs(distance) > 50) this.show(this.current + (distance < 0 ? 1 : -1));
+            stage.classList.remove("dragging");
+            const flick = Math.abs(distance) / (performance.now() - time) > 0.4 && Math.abs(distance) > 20;
+            if (!cancelled && (flick || Math.abs(distance) > stage.clientWidth * 0.2)) this.show(this.current + (distance < 0 ? 1 : -1));
+            else this.move();
         };
-        image.draggable = false;
-        image.onpointerdown = (event) => {
+        stage.onpointerdown = (event) => {
             if (event.button !== 0 || !event.isPrimary) return;
+            this.normalize();
             active = true;
+            start = event.clientX;
             distance = 0;
-            this.startX = event.clientX;
-            image.setPointerCapture(event.pointerId);
-            image.classList.add("dragging");
+            time = performance.now();
+            stage.setPointerCapture(event.pointerId);
+            stage.classList.add("dragging");
         };
-        image.onpointermove = (event) => {
+        stage.onpointermove = (event) => {
             if (!active) return;
-            distance = event.clientX - this.startX;
-            image.style.transform = `translateX(${distance}px)`;
+            distance = event.clientX - start;
+            this.move(distance, false);
         };
-        image.onpointerup = () => end(true);
-        image.onpointercancel = () => end(false);
+        stage.onpointerup = () => end(false);
+        stage.onpointercancel = () => end(true);
     },
-    show(index) {
+    show(index, animate = true) {
+        if (animate) this.normalize();
         this.current = (index + this.photos.length) % this.photos.length;
-        const image = this.box.querySelector("img");
-        image.src = this.photos[this.current].src;
-        image.alt = this.photos[this.current].alt;
+        this.position = (animate ? index : this.current) + 1;
+        this.move(0, animate);
         $$("[data-thumb]").forEach((button, buttonIndex) => button.classList.toggle("on", buttonIndex === this.current));
         this.box.querySelector("span").textContent = `${this.current + 1} / ${this.photos.length}`;
     },
@@ -470,12 +467,12 @@ const CountdownModule = {
 
 /* 파티클: 식물은 낙하·회전, 골드는 제자리에서 반짝임 */
 const ParticleModule = {
-    kinds: { sageLeaf: [9, 24], eucaLeaf: [13, 16], ivoryPetal: [13, 16], babyBreath: [19, 22] },
+    kinds: { sageLeaf: [13, 30], eucaLeaf: [19, 22], ivoryPetal: [20, 24], babyBreath: [27, 30] },
     bag: [],
     init() {
         this.container = $("#petals");
         if (!this.container) return;
-        this.timer = setInterval(() => this.create(), 1500);
+        this.timer = setInterval(() => this.create(), 1200);
         document.addEventListener("visibilitychange", () => {
             if (document.hidden) this.container.replaceChildren();
         });
@@ -487,33 +484,34 @@ const ParticleModule = {
     },
     create() {
         if (document.hidden) return;
-        if (Math.random() < 0.6 && this.container.querySelectorAll(".spark").length < 5) this.twinkle();
-        if (this.container.querySelectorAll(".fall").length >= 8) return;
+        if (Math.random() < 0.6 && this.container.querySelectorAll(".spark").length < 7) this.twinkle();
+        if (this.container.querySelectorAll(".fall").length >= 10) return;
 
         const kind = this.next();
         const [width, height] = this.kinds[kind];
-        const scale = 0.75 + Math.random() * 0.45;
-        const drift = Math.random() * 90 - 45;
+        const scale = 0.7 + Math.random() * 0.65;
+        const drift = (Math.random() < 0.5 ? -1 : 1) * (25 + Math.random() * 75);
+        const flip = 30 + Math.random() * 60;
         const spin = (Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 240);
         const element = this.add("fall", kind, width * scale, height * scale, Math.random() * 100, -40);
-        element.style.opacity = 0.4 + Math.random() * 0.35;
+        element.style.opacity = 0.6 + Math.random() * 0.3;
         element.animate(
             [
                 { transform: "translate3d(0,0,0) rotate(0deg)" },
-                { transform: `translate3d(${drift}px,38vh,0) rotate(${spin * 0.35}deg) rotateY(60deg)` },
+                { transform: `translate3d(${drift}px,38vh,0) rotate(${spin * 0.35}deg) rotateY(${flip}deg)` },
                 { transform: `translate3d(${-drift * 0.4}px,76vh,0) rotate(${spin * 0.7}deg) rotateY(0deg)` },
-                { transform: `translate3d(${drift * 0.6}px,112vh,0) rotate(${spin}deg) rotateY(40deg)` },
+                { transform: `translate3d(${drift * 0.6}px,112vh,0) rotate(${spin}deg) rotateX(${flip}deg)` },
             ],
-            { duration: 14000 + Math.random() * 7000, easing: "linear", fill: "forwards" }
+            { duration: 11000 + Math.random() * 11000, easing: "linear", fill: "forwards" }
         ).onfinish = () => element.remove();
     },
     twinkle() {
-        const size = 5 + Math.random() * 6;
+        const size = 8 + Math.random() * 8;
         const element = this.add("spark", "sparkle", size, size, Math.random() * 100, Math.random() * innerHeight);
         element.animate(
             [
                 { opacity: 0, transform: "scale(.3)" },
-                { opacity: 0.85, transform: "scale(1) rotate(30deg)" },
+                { opacity: 1, transform: "scale(1) rotate(30deg)" },
                 { opacity: 0, transform: "scale(.3) rotate(60deg)" },
             ],
             { duration: 2400 + Math.random() * 1800, easing: "ease-in-out", fill: "both" }
@@ -523,7 +521,7 @@ const ParticleModule = {
         const element = document.createElement("i");
         element.className = `particle ${type}`;
         element.innerHTML = BotanicalArt[art]();
-        element.style.cssText = `left:${left}vw;top:${top}px;width:${width}px;height:${height}px`;
+        element.style.cssText = `left:${left}%;top:${top}px;width:${width}px;height:${height}px`;
         this.container.append(element);
         return element;
     },
