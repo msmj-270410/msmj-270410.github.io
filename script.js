@@ -39,18 +39,6 @@ const BotanicalArt = {
         return `<svg viewBox="${box}" aria-hidden="true" focusable="false"><defs>${defs.join("")}</defs>${body}</svg>`;
     },
 
-    /* 잎: 외곽, 접힌 면, 주맥과 측맥 */
-    leaf(fill, L, W, veins = 5) {
-        let body = this.path(`M0 0C${W} ${-L * 0.2} ${W * 1.1} ${-L * 0.7} ${W * 0.1} ${-L}C${-W * 0.7} ${-L * 0.75} ${-W} ${-L * 0.3} 0 0Z`, fill);
-        body += this.path(`M0 0C${W} ${-L * 0.2} ${W * 1.1} ${-L * 0.7} ${W * 0.1} ${-L}Q${W * 0.2} ${-L * 0.5} 0 0Z`, this.c("sage-deep"), 'opacity=".18"');
-        body += this.line(`M0 0Q${W * 0.18} ${-L * 0.5} ${W * 0.1} ${-L * 0.93}`, "ivory", 0.7, 0.8);
-        for (let i = 1; i <= veins; i++) {
-            const y = (-L * 0.8 * i) / (veins + 0.5);
-            for (const s of [-1, 1]) body += this.line(`M${W * 0.08} ${this.n(y)}q${s * W * 0.3} ${-L * 0.04} ${s * W * 0.6} ${-L * 0.13}`, "ivory", 0.4, 0.55);
-        }
-        return body;
-    },
-
     /* 장식 공통: 가는 선과 옅은 채움 */
     stroke(d, color = "sage-deep") {
         return this.path(d, "none", `style="stroke:${this.c(color)}" stroke-width="1" stroke-linecap="round"`);
@@ -73,17 +61,6 @@ const BotanicalArt = {
         const leaf = "M0 0C9 -10 8 -28 0 -40C-8 -28 -9 -10 0 0Z";
         return this.sprig("M90 294C104 220 86 150 118 46M98 180Q68 150 62 104", [[118, 48, 14, 1], [108, 80, -40, 1], [106, 96, 46, 1], [97, 132, -44, 0.9], [96, 158, 48, 0.9], [62, 106, -8, 0.9], [72, 140, -52, 0.8]], leaf, "sage");
     },
-    blossom(x, y, r, petals, fill, turn = 0) {
-        let body = "";
-        for (let i = 0; i < petals; i++) {
-            const w = petals > 7 ? r * 0.2 : r * 0.62;
-            body += this.group(x, y, turn + (360 / petals) * i, this.path(`M0 0C${-w} ${-r * 0.4} ${-w} ${-r} 0 ${-r * 0.93}C${w} ${-r * 1.08} ${w} ${-r * 0.4} 0 0Z`, fill, `style="stroke:${this.c("beige")}" stroke-width=".5"`) + this.line(`M0 -2V${-r * 0.65}`, "beige", 0.4));
-        }
-        for (let i = 0; i < 9; i++) body += `<circle cx="${this.n(x + Math.cos(i * 2.4) * i * r * 0.025)}" cy="${this.n(y + Math.sin(i * 2.4) * i * r * 0.025)}" r="${this.n(r * 0.065)}" style="fill:${this.c("gold")}"/>`;
-        return body;
-    },
-
-    /* 안개꽃: 가지 끝마다 작은 꽃송이 */
     flower(x, y, r) {
         const petal = `M0 0C${-r * 0.7} ${-r * 0.35} ${-r * 0.55} ${-r} 0 ${-r * 0.9}C${r * 0.55} ${-r} ${r * 0.7} ${-r * 0.35} 0 0Z`;
         return [0, 72, 144, 216, 288].map((a) => this.group(x, y, a, this.shape(petal, "champagne", 0.4, "beige"))).join("") + `<circle cx="${x}" cy="${y}" r="${r * 0.14}" style="fill:${this.c("gold")}"/>`;
@@ -99,20 +76,30 @@ const BotanicalArt = {
         const petal = "M0 24C-24 8 -22 -22 0 -18C22 -22 24 8 0 24Z";
         return this.wrap("0 0 200 200", () => [[52, 50, -35, 1], [138, 46, 62, 0.7], [146, 130, -100, 0.85], [62, 140, 130, 0.6]].map(([x, y, a, s]) => this.group(x, y, a, this.shape(petal, "champagne", 0.4, "beige"), s)).join(""));
     },
-    sageLeaf() {
-        return this.wrap("-18 -72 36 76", (paint) => this.leaf(paint("sage-light", "sage"), 68, 13, 6));
-    },
-    eucaLeaf() {
-        return this.wrap("-24 -50 48 56", (paint) => this.path("M0 -6C24 -12 24 -46 0 -46S-25 -12 0 -6Z", paint("silver-light", "silver")) + this.line("M0 5V-40M0 -20l10 -7M0 -28l-10 -7", "ivory", 0.9, 0.8));
-    },
     ivoryPetal() {
         return this.wrap("-42 -52 84 100", (paint) => this.path("M4 46C-30 24-42-22-18-42Q-6-50 2-40Q16-52 30-34C42-10 28 26 4 46Z", paint("ivory", "cream"), `style="stroke:${this.c("beige")}" stroke-width="1"`) + this.line("M4 44Q-14 8-12-30M4 44Q4 4 2-30M4 44Q20 14 20-22", "beige", 1, 0.55));
     },
-    babyBreath() {
-        return this.wrap("0 0 80 90", () => this.line("M40 88Q38 60 22 30M39 66Q50 46 62 30M38 56Q40 34 42 16", "stem", 1.2) + this.blossom(22, 28, 13, 5, this.c("ivory")) + this.blossom(62, 29, 11, 5, this.c("cream"), 20) + this.blossom(42, 14, 12, 5, this.c("ivory"), 40));
-    },
-    sparkle() {
-        return this.wrap("-10 -10 20 20", () => this.path("M0 -10Q1 -1 10 0Q1 1 0 10Q-1 1 -10 0Q-1 -1 0 -10Z", this.c("gold")));
+    couple() {
+        // 신랑·신부: 가는 선과 옅은 채움
+        const line = `style="stroke:${this.c("sage-deep")}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"`;
+        const draw = (d, fill = "none") => this.path(d, fill, line);
+        const face = (x) => draw(`M${x - 8} 51q2.5 -3 5 0M${x + 3} 51q2.5 -3 5 0M${x - 4} 59q4 4 8 0`) +
+            `<circle cx="${x - 10}" cy="57" r="3" style="fill:${this.c("rose")}" opacity=".6"/><circle cx="${x + 10}" cy="57" r="3" style="fill:${this.c("rose")}" opacity=".6"/>`;
+        return this.wrap("0 0 200 150", () =>
+            draw("M128 30C160 36 164 80 176 118Q158 122 150 108", this.c("cream")) +
+            draw("M52 144C50 108 56 80 74 76C94 80 98 108 98 144Z", this.c("sage")) +
+            draw("M65 77L74 108L83 77Z", this.c("ivory")) +
+            draw("M74 82l-8 -4v9ZM74 82l8 -4v9Z", this.c("sage-deep")) +
+            draw("M126 76C112 92 108 122 94 144Q128 152 164 144C146 122 142 90 126 76Z", this.c("ivory")) +
+            draw("M115 100Q126 106 139 100M112 144Q116 126 124 112M142 144Q138 126 132 112") +
+            `<circle cx="74" cy="52" r="20" style="fill:${this.c("ivory")};stroke:${this.c("sage-deep")}" stroke-width="1.3"/>` +
+            draw("M54 50C52 26 92 22 94 48C84 46 76 40 72 34C68 44 62 48 54 50Z", this.c("stem")) +
+            `<circle cx="126" cy="52" r="20" style="fill:${this.c("ivory")};stroke:${this.c("sage-deep")}" stroke-width="1.3"/>` +
+            `<circle cx="140" cy="30" r="9" style="fill:${this.c("stem")}"/>` +
+            draw("M106 52C104 24 146 22 146 52C136 48 128 42 124 34C120 44 114 50 106 52Z", this.c("stem")) +
+            face(74) + face(126) +
+            draw("M100 24C90 16 90 6 96 6Q100 6 100 11Q100 6 104 6C110 6 110 16 100 24Z", this.c("rose")) +
+            draw("M98 112q5 4 10 0") + draw("M106 100a7 7 0 1 0 .1 0M100 98a6 6 0 1 0 .1 0", this.c("champagne")));
     },
     ribbon() {
         return this.wrap("0 0 200 200", () => this.stroke("M100 82C68 44 26 52 34 80S80 96 100 82C132 44 174 52 166 80S120 96 100 82M100 82C90 116 68 124 62 164M100 82C110 116 132 124 138 164", "beige"));
@@ -161,6 +148,7 @@ const IntroModule = {
         this.done = true;
         clearTimeout(this.timer);
         this.intro.classList.add("leave");
+        setTimeout(() => document.dispatchEvent(new Event("intro:done")), 500);
         document.body.classList.remove("lock");
         setTimeout(() => this.intro.remove(), 1200);
     },
@@ -314,7 +302,6 @@ const CalendarModule = {
 /* 갤러리 라이트박스 */
 const GalleryModule = {
     current: 0,
-    startX: 0,
     init() {
         this.photos = $$(".gallery img");
         this.box = $("#box");
@@ -410,14 +397,51 @@ const GalleryModule = {
 
 /* 스크롤 등장과 현재 메뉴 */
 const ScrollModule = {
-    init() {
-        const revealObserver = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add("in"));
-            },
-            { threshold: 0.08 }
+    // 요소 종류별 등장 효과: [효과 이름, 대상]
+    effects: [
+        ["write", ".head p, .cover-script"],
+        ["focus", ".head h2, .who, .venue, .snap h2, footer h2"],
+        ["draw", ".orn"],
+        ["arch", ".person img"],
+        ["photo", ".gallery button"],
+        ["deco", ".section > .deco, .person > .deco"],
+        ["rise", ".letter p, .sign, .person small, .person h3, .person p, .hint, .ceremony-date > *, .caps, dl div, .note, .card, .snap .chip, footer p, .cover-date, .cover-venue"],
+        ["soft", ".gallery + .btn, .cal, .countdown, .map, .actions, #ics, footer .actions"],
+    ],
+    reveal() {
+        const show = (entries, source) => {
+                // 함께 들어온 요소는 문서 순서대로 시간차를 둠
+                entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => (a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+                    .forEach(({ target }, index) => {
+                        target.style.setProperty("--delay", `${Math.min(index * 0.2, 1)}s`);
+                        target.classList.add("fx-in");
+                        source.unobserve(target);
+                    });
+        };
+        const observer = new IntersectionObserver(
+            show,
+            { rootMargin: "0px 0px -18% 0px" }
         );
-        $$(".reveal").forEach((element) => revealObserver.observe(element));
+        // 페이지 끝의 푸터는 -18% 선까지 올라올 수 없으므로 여백 없이 관찰
+        const endObserver = new IntersectionObserver(show);
+        const cover = [];
+        this.effects.forEach(([name, selector]) => {
+            $$(selector).forEach((element) => {
+                if (element.dataset.fx) return;
+                element.dataset.fx = name;
+                if (element.closest(".cover")) cover.push(element);
+                else (element.closest("footer") ? endObserver : observer).observe(element);
+            });
+        });
+        // 커버 글자는 인트로가 걷힌 뒤에 시작
+        const showCover = () => cover.forEach((element) => observer.observe(element));
+        if ($("#intro")) document.addEventListener("intro:done", showCover, { once: true });
+        else showCover();
+    },
+    init() {
+        this.reveal();
 
         const menuObserver = new IntersectionObserver(
             (entries) => {
@@ -451,7 +475,7 @@ const CountdownModule = {
                 return;
             }
             const values = {
-                days: String(Math.floor(remaining / 864e5)).padStart(3, "0"),
+                days: String(Math.floor(remaining / 864e5)).padStart(2, "0"),
                 hours: pad(Math.floor(remaining / 36e5) % 24),
                 minutes: pad(Math.floor(remaining / 6e4) % 60),
                 seconds: pad(Math.floor(remaining / 1e3) % 60),
@@ -465,65 +489,35 @@ const CountdownModule = {
     },
 };
 
-/* 파티클: 식물은 낙하·회전, 골드는 제자리에서 반짝임 */
+/* 꽃잎 파티클: 적은 수를 천천히 */
 const ParticleModule = {
-    kinds: { sageLeaf: [13, 30], eucaLeaf: [19, 22], ivoryPetal: [20, 24], babyBreath: [27, 30] },
-    bag: [],
     init() {
         this.container = $("#petals");
         if (!this.container) return;
-        this.timer = setInterval(() => this.create(), 1200);
+        this.timer = setInterval(() => this.create(), 2200);
         document.addEventListener("visibilitychange", () => {
             if (document.hidden) this.container.replaceChildren();
         });
     },
-    next() {
-        // 네 종류를 섞어 한 번씩 사용해 같은 모양의 반복을 줄임
-        if (!this.bag.length) this.bag = Object.keys(this.kinds).sort(() => Math.random() - 0.5);
-        return this.bag.pop();
-    },
     create() {
-        if (document.hidden) return;
-        if (Math.random() < 0.6 && this.container.querySelectorAll(".spark").length < 7) this.twinkle();
-        if (this.container.querySelectorAll(".fall").length >= 10) return;
-
-        const kind = this.next();
-        const [width, height] = this.kinds[kind];
-        const scale = 0.7 + Math.random() * 0.65;
-        const drift = (Math.random() < 0.5 ? -1 : 1) * (25 + Math.random() * 75);
-        const flip = 30 + Math.random() * 60;
-        const spin = (Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 240);
-        const element = this.add("fall", kind, width * scale, height * scale, Math.random() * 100, -40);
-        element.style.opacity = 0.6 + Math.random() * 0.3;
+        if (document.hidden || this.container.childElementCount >= 7) return;
+        const element = document.createElement("i");
+        const depth = Math.random();
+        const size = 9 + depth * 7;
+        const drift = (Math.random() - 0.5) * 80;
+        const spin = (Math.random() - 0.5) * 240;
+        element.className = "particle";
+        element.innerHTML = BotanicalArt.ivoryPetal();
+        element.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size * 1.2}px;opacity:${0.35 + depth * 0.3}`;
+        this.container.append(element);
         element.animate(
             [
                 { transform: "translate3d(0,0,0) rotate(0deg)" },
-                { transform: `translate3d(${drift}px,38vh,0) rotate(${spin * 0.35}deg) rotateY(${flip}deg)` },
-                { transform: `translate3d(${-drift * 0.4}px,76vh,0) rotate(${spin * 0.7}deg) rotateY(0deg)` },
-                { transform: `translate3d(${drift * 0.6}px,112vh,0) rotate(${spin}deg) rotateX(${flip}deg)` },
+                { transform: `translate3d(${drift}px,55vh,0) rotate(${spin * 0.5}deg) rotateY(55deg)` },
+                { transform: `translate3d(${drift * 0.3}px,112vh,0) rotate(${spin}deg)` },
             ],
-            { duration: 11000 + Math.random() * 11000, easing: "linear", fill: "forwards" }
+            { duration: 20000 - depth * 6000, easing: "linear", fill: "forwards" }
         ).onfinish = () => element.remove();
-    },
-    twinkle() {
-        const size = 8 + Math.random() * 8;
-        const element = this.add("spark", "sparkle", size, size, Math.random() * 100, Math.random() * innerHeight);
-        element.animate(
-            [
-                { opacity: 0, transform: "scale(.3)" },
-                { opacity: 1, transform: "scale(1) rotate(30deg)" },
-                { opacity: 0, transform: "scale(.3) rotate(60deg)" },
-            ],
-            { duration: 2400 + Math.random() * 1800, easing: "ease-in-out", fill: "both" }
-        ).onfinish = () => element.remove();
-    },
-    add(type, art, width, height, left, top) {
-        const element = document.createElement("i");
-        element.className = `particle ${type}`;
-        element.innerHTML = BotanicalArt[art]();
-        element.style.cssText = `left:${left}%;top:${top}px;width:${width}px;height:${height}px`;
-        this.container.append(element);
-        return element;
     },
 };
 
