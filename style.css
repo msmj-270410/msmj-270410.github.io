@@ -51,7 +51,7 @@ html:not(.js) #intro { display: none; }
 .cover::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(#b9745f1a,#b9745f33 75%,#b9745f6e); } 
 .cover::after { content: ''; position: absolute; inset: 18px; z-index: 1; border: 1px solid #fff0de80; border-radius: 222px 222px 0 0; pointer-events: none; } 
 .cover-editorial { position: absolute; z-index: 2; inset: auto 30px 104px; } 
-.cover-script { font-size: 34px; line-height: 1.2; color: var(--gold); margin-bottom: 22px; } 
+.cover-script { font-size: 34px; line-height: 1.2; color: var(--gold); margin-bottom: 14px; } 
 .who { display: flex; justify-content: center; align-items: center; gap: 16px; font-size: 27px; } 
 .who i { color: var(--gold); font-size: 30px; } 
 .cover-date { margin-top: 14px; font-size: 13px; } 
@@ -116,7 +116,7 @@ dd { font-size: 13px; color: var(--muted); }
 .ceremony-date { display: grid; gap: 6px; margin-bottom: 36px; } 
 .ceremony-date span { font-size: 27px; } 
 .ceremony-date strong { font-weight: 300; font-size: 20px; color: var(--gold); } 
-.ceremony-date small { font-size: 12px; opacity: .9; } 
+.ceremony-date small { font-size: 16px; opacity: .9; } 
 .cal { display: grid; grid-template-columns: repeat(7,1fr); justify-items: center; gap: 6px 0; padding: 22px 0; border-block: 1px solid #7d3f2f40; } 
 .cal b { font-weight: 500; font-size: 11px; color: var(--gold); } 
 .cal span { width: 34px; line-height: 34px; } 
