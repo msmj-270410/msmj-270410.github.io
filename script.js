@@ -166,7 +166,7 @@ const ShareModule = {
             if (!navigator.share) return this.copy(location.href);
             try {
                 await navigator.share({ title: document.title, url: location.href });
-            } catch {}
+            } catch { }
         };
     },
     toast(text) {
@@ -405,20 +405,20 @@ const ScrollModule = {
         ["arch", ".person img"],
         ["photo", ".gallery button"],
         ["deco", ".section > .deco, .person > .deco"],
-        ["rise", ".letter p, .sign, .person small, .person h3, .person p, .hint, .ceremony-date > *, .caps, dl div, .note, .card, .snap .chip, footer p, .cover-date, .cover-venue"],
+        ["rise", ".venue + p, .snap p, .letter p, .sign, .person small, .person h3, .person p, .hint, .ceremony-date > *, .caps, dl div, .note, .card, .snap .chip, footer p, .cover-date, .cover-venue"],
         ["soft", ".gallery + .btn, .cal, .countdown, .map, .actions, #ics, footer .actions"],
     ],
     reveal() {
         const show = (entries, source) => {
-                // 함께 들어온 요소는 문서 순서대로 시간차를 둠
-                entries
-                    .filter((entry) => entry.isIntersecting)
-                    .sort((a, b) => (a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
-                    .forEach(({ target }, index) => {
-                        target.style.setProperty("--delay", `${Math.min(index * 0.2, 1)}s`);
-                        target.classList.add("fx-in");
-                        source.unobserve(target);
-                    });
+            // 함께 들어온 요소는 문서 순서대로 시간차를 둠
+            entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => (a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+                .forEach(({ target }, index) => {
+                    target.style.setProperty("--delay", `${Math.min(index * 0.2, 1)}s`);
+                    target.classList.add("fx-in");
+                    source.unobserve(target);
+                });
         };
         const observer = new IntersectionObserver(
             show,
