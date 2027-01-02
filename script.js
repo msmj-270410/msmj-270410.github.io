@@ -236,17 +236,41 @@ const MenuModule = {
 };
 
 /* 배경음악 */
+
 const AudioModule = {
     init() {
-        this.audio = new Audio("audio/bgm.wav");
+        this.audio = new Audio("audio/bgm.mp3");
         this.audio.loop = true;
-        this.audio.preload = "none";
+        this.audio.preload = "auto";
         const button = $("#sound");
         const update = (on) => {
             button.innerHTML = MenuModule.icon(on ? "ico-on" : "i3");
             button.setAttribute("aria-pressed", String(on));
             button.setAttribute("aria-label", on ? "배경음악 끄기" : "배경음악 켜기");
         };
+        update(false);
+        // 페이지 로드 시 자동재생 시도
+        const autoPlay = async () => {
+            try {
+                await this.audio.play();
+                update(true);
+            } catch {
+                update(false);
+            }
+        };
+        autoPlay();
+        // 첫 사용자 터치 시 재생 재시도
+        const firstInteraction = async () => {
+            if (this.audio.paused) {
+                try {
+                    await this.audio.play();
+                    update(true);
+                } catch {}
+            }
+            document.removeEventListener("pointerdown", firstInteraction);
+        };
+        document.addEventListener("pointerdown", firstInteraction);
+        // 음악 버튼
         button.onclick = async () => {
             if (!this.audio.paused) {
                 this.audio.pause();
@@ -258,6 +282,7 @@ const AudioModule = {
                 update(true);
             } catch {
                 ShareModule.toast("음악 파일을 재생할 수 없습니다.");
+                update(false);
             }
         };
     },
