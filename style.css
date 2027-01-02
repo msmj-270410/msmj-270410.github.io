@@ -1,10 +1,11 @@
 @font-face { font-family: 'Noto Serif KR'; font-style: normal; font-weight: 300; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/qoalstjd/common@v1.0.554/font/NotoSerifKR-Light.woff2') format('woff2'); } 
 @font-face { font-family: 'Noto Serif KR'; font-style: normal; font-weight: 500; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/qoalstjd/common@v1.0.554/font/NotoSerifKR-Medium.woff2') format('woff2'); } 
-@font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/qoalstjd/common@v1.0.552/font/GreatVibes-Regular.woff2') format('woff2'); unicode-range: U+0027, U+0041-005A, U+0061-007A; } 
+@font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/qoalstjd/common@v1.0.552/font/GreatVibes-Regular.woff2') format('woff2'); } 
 /* ── 기본 ── */
 :root { --art-sage: #f5b099; --art-sage-deep: #e8957c; --art-silver: #fde0d5; --art-stem: #c39a86; --art-ivory: #fffaf3; --art-cream: #f1e7da; --art-champagne: #e8d8c4; --art-beige: #c9b097; --art-rose: #f6c1b0; --art-gold: #b6976a; --ivory: #f8f5f0; --paper: #fdfbf8; --champagne: #f2ece4; --night: #f5b099; --forest: #c4705a; --sage: #f9c9b7; --brass: #a6896a; --gold: #fff0de; --ink: #3b322f; --muted: #7b6f69; --line: #e5dcd1; --ease: cubic-bezier(.2,.7,.2,1); --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .22 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); } 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; } 
-body { margin: 0; background: #e9e3dc; color: var(--ink); font-family: "Great Vibes", "Noto Serif KR", serif; font-size: 14px; font-weight: 300; line-height: 1.6; word-break: keep-all; } 
+body { margin: 0; background: #e9e3dc; color: var(--ink); font-family: "Noto Serif KR", serif; font-size: 14px; font-weight: 300; line-height: 1.6; word-break: keep-all; }
+.cursive { font-family: 'Great Vibes', cursive; }
 h1,
 h2,
 h3,
